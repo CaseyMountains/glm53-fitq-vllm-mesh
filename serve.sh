@@ -85,6 +85,7 @@ exec docker run -d --name "${CONTAINER_NAME}" \
   -e VLLM_PP_SPLIT_DRAFT_EVENT=1 \
   -e VLLM_SHARED_EXPERT_REORDER=1 \
   -e VLLM_THIN_GEMM=1 \
+  -e VLLM_THIN_GEMM_GLUON=1 \
   -e VLLM_AMPERE_DECODE_IDX_GLUE=1 \
   -e VLLM_AMPERE_DECODE_KERNELS=1 \
   -e VLLM_MOE_DECODE_ROUTE_V2=1 \
@@ -93,7 +94,12 @@ exec docker run -d --name "${CONTAINER_NAME}" \
   -e VLLM_INDEXER_DECODE_RAW_K=1 \
   -e VLLM_GLM5_PREFILL_KERNELS=1 \
   -e VLLM_GLM5_PREFILL_MIN_TOKENS=384 \
+  -e VLLM_GLM5_SMLA_PREFILL_PRED_LOAD=1 \
   -e VLLM_AMPERE_SPARSE_MLA_PREFILL_WIDE=1 \
+  -e VLLM_GLM5_TOPK_TIEFIX=1 \
+  -e VLLM_GLM5_TOPK_SORTED=1 \
+  -e VLLM_GLM5_TOPK_TIEFIX_SPLIT_ROWS=8 \
+  -e VLLM_FAIR_PREFILL_SHORT_BYPASS=1 \
   -e VLLM_DFLASH_BOUNDARY_CACHE=1 \
   -e VLLM_TOOL_CHOICE_NONE_MASK=1 \
   -e VLLM_SPARSE_INDEXER_MAX_LOGITS_MB=128 \
@@ -119,6 +125,7 @@ exec docker run -d --name "${CONTAINER_NAME}" \
   --prefill-chunk-with-decodes 256 \
   --max-num-partial-prefills 1 \
   --gpu-memory-utilization "${GPU_UTIL}" \
+  --async-scheduling \
   --enable-prefix-caching \
   --enable-auto-tool-choice \
   --tool-call-parser glm47 \

@@ -39,11 +39,20 @@ Serving recipe, multi-architecture (`sm_80` + `sm_120`) patches, and custom CUDA
 
 ## Measured Throughput (`PP=5`, PCIe Gen2 x4)
 
+With `--async-scheduling` + `VLLM_THIN_GEMM_GLUON=1` (active on `sm_80` ranks `PP1..PP4`) + `VLLM_GLM5_SMLA_PREFILL_PRED_LOAD=1`:
+
 | Workload | Concurrency | Spec Decode (`k=7`) | Throughput |
 | :--- | :--- | :--- | :--- |
-| Reasoning (`<think>`) + code (`temp=0.0`) | `c=1` | `Mean acc ~3.2–3.5` | **`36–38 tok/s`** |
-| High-acceptance code / long-context edits | `c=1` | `Mean acc ~4.9–5.7` | **`56–65 tok/s`** |
+| Reasoning (`<think>`) + code (`temp=0.0`) | `c=1` | `Mean acc ~3.4` (`12.0 steps/s`) | **`~41 tok/s`** |
+| High-acceptance code / long-context edits | `c=1` | `Mean acc ~5.0–5.7` | **`60–69 tok/s`** |
 | Mixed concurrent traffic (`temp=0.7`) | `c=2` | `Mean acc ~3.4–4.0` | **`57–70 tok/s` aggregate** |
+
+---
+
+## FITQ Checkpoint Version & Re-Quantization Notes
+
+- **Current checkpoint (`mountains11/GLM-5.3-FITQ-3bpw`)**: Built with **FITQ v1 (`snapshot: 1.0`, `fitq 1.0.0`, converter commit `pkg-992ba3246578`)**, base `t3` (`pmfast32`, `keep=128`) + mixed-precision sensitivity upgrades (`t3p5`/`t4`/`t5`/`t6`) calibrated on `1,024 × 2,048` rows with per-layer `hout` Hessians.
+- **If re-quantized with latest `fitq v1.0.4+` (`main` `ab9047b`)**: Same `279 GiB` VRAM footprint and decode speed, with **lower KLD** (especially on agentic tool calling, long-context, and cold MoE experts) thanks to the v2 `2,332 × 2,048` unbroken `single-doc` 7-domain calibration corpus, isolated attention/MLP sublayer KL capping in `auto_sensitivity`, and split MoE sensitivity routing passes — which should also nudge `DFlash2` draft acceptance slightly higher.
 
 ---
 
